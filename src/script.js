@@ -31,6 +31,46 @@ var USERS = [
     role: "Admin",
   },
 ];
+
+/* ---------- sign up support (used by App.jsx) ---------- */
+var SAVED_KEY = "labtrack_users";
+try {
+  JSON.parse(localStorage.getItem(SAVED_KEY) || "[]").forEach(function (u) {
+    USERS.push(u);
+  });
+} catch (e) {}
+window.LabTrack = {
+  usernameTaken: function (name) {
+    name = String(name).trim().toLowerCase();
+    return USERS.some(function (u) {
+      return (u.username || u.email.split("@")[0]).toLowerCase() === name;
+    });
+  },
+  emailTaken: function (email) {
+    email = String(email).trim().toLowerCase();
+    return USERS.some(function (u) {
+      return u.email === email;
+    });
+  },
+  register: function (username, email, password) {
+    var u = {
+      id: Date.now(),
+      username: username.trim(),
+      email: email.trim().toLowerCase(),
+      pw: password,
+      name: username.trim(),
+      short: username.trim(),
+      role: "Student",
+    };
+    USERS.push(u);
+    try {
+      var saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      saved.push(u);
+      localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+    } catch (e) {}
+    return u;
+  },
+};
 var S = {
   user: null,
   view: "",

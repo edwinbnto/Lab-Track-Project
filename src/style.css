@@ -518,3 +518,230 @@ label {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- sign up page ---------- */
+.su {
+  display: flex;
+  min-height: 100vh;
+}
+.su-left {
+  flex: 1;
+  background: var(--gd);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 40px;
+  min-width: 0;
+}
+.su-right {
+  flex: 1;
+  background: var(--w);
+  border-left: 6px solid var(--y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+.su-right h3 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--gd);
+}
+.su-right p {
+  max-width: 260px;
+  margin: 8px 0 0;
+  color: var(--m);
+}
+.su-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.su-logo {
+  font-family: Montserrat, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+}
+.su-logo span {
+  color: var(--y);
+}
+.su-pill {
+  display: flex;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  padding: 3px;
+}
+.su-pill button {
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.7);
+  font: 600 13px inherit;
+  font-family: inherit;
+  padding: 6px 16px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.su-pill button.on {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+.su-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+}
+.su-form,
+.su-done {
+  width: 100%;
+  max-width: 320px;
+}
+.su h3.su-title {
+  margin: 0 0 4px;
+  font-size: 26px;
+  color: var(--y);
+}
+.su-sub {
+  margin: 0 0 2px;
+  font-family: Montserrat, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #8fd1a9;
+}
+.su-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.su-done p {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.su-lab {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.su label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.su-err {
+  color: #ffa3a3;
+  font-size: 11px;
+  text-align: right;
+}
+.su-errl {
+  display: block;
+  margin: -6px 0 10px;
+  text-align: left;
+}
+.su .su-in {
+  width: 100%;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+  padding: 8px 9px;
+  margin-bottom: 10px;
+  font: inherit;
+}
+.su .su-in::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+.su .su-in.bad {
+  border-color: #ffa3a3;
+}
+.su .su-in:focus {
+  border-color: var(--y);
+  outline: 2px solid var(--y);
+}
+.su-pw {
+  position: relative;
+}
+.su .su-pw .su-in {
+  padding-right: 38px;
+}
+.su-eye {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: flex;
+  background: none;
+  border: 0;
+  padding: 2px;
+  color: #fff;
+  cursor: pointer;
+}
+.su-rule {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -2px 0 12px;
+  font-size: 12px;
+  color: #cfe6d8;
+}
+.su-chk {
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 12px;
+  text-align: center;
+}
+.su-rule.ok {
+  color: #8fe0ab;
+}
+.su-rule.ok .su-chk {
+  background: #8fe0ab;
+  border-color: #8fe0ab;
+  color: var(--gd);
+}
+.su .su-terms {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.su .su-terms input {
+  width: auto;
+  margin: 0;
+}
+.su-terms a {
+  color: #fff;
+  text-decoration: underline;
+}
+.su .btn.y {
+  width: 100%;
+  padding: 10px;
+}
+.su-alt {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+}
+.su-alt a {
+  color: var(--y);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 860px) {
+  .su-right {
+    display: none;
+  }
+  .su-left {
+    padding: 18px;
+  }
+}
