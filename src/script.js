@@ -34,6 +34,7 @@ var USERS = [
 var S = {
   user: null,
   view: "",
+  menu: false,
   nid: 100,
   f: { q: "", cat: "", av: "" },
   inv: { q: "", cat: "", cond: "" },
@@ -357,11 +358,13 @@ function login() {
   S.user = u;
   S.view = u.role === "Admin" ? "dashboard" : "equipment";
   S.msg = "";
+  S.menu = false;
   $("#login").hidden = true;
   $("#app").hidden = false;
   render();
 }
 function logout() {
+  S.menu = false;
   S.user = null;
   $("#app").hidden = true;
   $("#login").hidden = false;
@@ -377,9 +380,18 @@ function render() {
     return x[0] === S.view;
   })[0][1];
   $("#app").innerHTML =
-    '<nav class="side"><div class="logo">Lab<span>Track</span>' +
+    '<div class="mbar"><button class="burger" data-act="openMenu" aria-label="Open menu">☰</button>' +
+    '<div class="logo">Lab<span>Track</span></div><span class="mrole">' +
+    u.role +
+    "</span></div>" +
+    '<div class="scrim' +
+    (S.menu ? " show" : "") +
+    '" data-act="closeMenu"></div>' +
+    '<nav class="side' +
+    (S.menu ? " open" : "") +
+    '"><div class="logo"><div>Lab<span>Track</span>' +
     (adm ? " <small>ADMIN</small>" : "") +
-    "</div>" +
+    '</div><button class="x" data-act="closeMenu" aria-label="Close menu">✕</button></div>' +
     m
       .map(function (x) {
         return (
@@ -407,6 +419,7 @@ function render() {
 function go(v) {
   S.view = v;
   S.msg = "";
+  S.menu = false;
   render();
   window.scrollTo(0, 0);
 }
@@ -1020,6 +1033,14 @@ function retForm(id) {
 var A = {
   nav: function (d) {
     go(d.v);
+  },
+  openMenu: function () {
+    S.menu = true;
+    render();
+  },
+  closeMenu: function () {
+    S.menu = false;
+    render();
   },
   logout: logout,
   closeM: closeM,
