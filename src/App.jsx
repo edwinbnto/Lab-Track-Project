@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { initLabTrack } from "./script.js";
+import { TERMS } from "./terms.js";
 
 function Eye({ off }) {
   return (
@@ -46,69 +47,251 @@ function PasswordInput({ id, value, onChange, placeholder, bad }) {
   );
 }
 
-function Shell({ onSignIn, children }) {
+function LoginPassword() {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="su-pw">
+      <input
+        id="pw"
+        className="su-in"
+        type={show ? "text" : "password"}
+        placeholder="Enter your password"
+        autoComplete="current-password"
+      />
+      <button
+        type="button"
+        className="su-eye"
+        onClick={() => setShow(!show)}
+        aria-label={show ? "Hide password" : "Show password"}
+      >
+        <Eye off={!show} />
+      </button>
+    </div>
+  );
+}
+
+function Shell({ active = "signup", onSignUp, onSignIn, children }) {
   return (
     <div className="su">
       <div className="su-left">
         <header className="su-top">
-          <div className="su-logo">
-            Lab<span>Track</span>
-          </div>
+          <img className="su-logo-img" src="/logo.png" alt="LabTrack" />
           <div className="su-pill">
-            <button type="button" className="on">Sign up</button>
-            <button type="button" onClick={() => onSignIn("")}>Sign in</button>
+            <button
+              type="button"
+              className={active === "signup" ? "on" : ""}
+              onClick={active === "signup" ? undefined : onSignUp}
+            >
+              Sign up
+            </button>
+            <button
+              type="button"
+              className={active === "signin" ? "on" : ""}
+              onClick={active === "signin" ? undefined : () => onSignIn("")}
+            >
+              Sign in
+            </button>
           </div>
         </header>
         <div className="su-body">{children}</div>
       </div>
-      <div className="su-right">
-        <img className="seal" alt="Cavite State University seal" src="/seal.png" />
-        <h3>LabTrack</h3>
-        <p>Laboratory equipment borrowing, inventory and issue reporting for CEIT</p>
+      <div className="su-photo" role="img" aria-label="Student using a laptop" />
+    </div>
+  );
+}
+
+function CapIcon() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M22 9 12 4 2 9l10 5 10-5z" />
+      <path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5" />
+      <path d="M22 9v6" />
+    </svg>
+  );
+}
+
+function PersonIcon() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+    </svg>
+  );
+}
+
+function AccountType({ value, onChange }) {
+  const types = [
+    { key: "Student", icon: <CapIcon />, text: "For CEIT students" },
+    { key: "Professor", icon: <PersonIcon />, text: "For CEIT faculty members" },
+  ];
+  return (
+    <>
+      <div className="su-lab">
+        <label id="su-type-label">Select Your Account Type</label>
+      </div>
+      <div className="su-types" role="radiogroup" aria-labelledby="su-type-label">
+        {types.map((t) => {
+          const on = value === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className={"su-type" + (on ? " on" : "")}
+              onClick={() => onChange(t.key)}
+            >
+              <span className="su-type-ic">{t.icon}</span>
+              <span className="su-type-name">{t.key}</span>
+              <span className="su-type-txt">{t.text}</span>
+              {on && <span className="su-type-badge">Selected</span>}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function TermsModal({ onClose }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const list = (items) => (
+    <ul>
+      {items.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <div className="tm-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="tm" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+        <div className="tm-head">
+          <div>
+            <h3 id="tm-title">{TERMS.title}</h3>
+            <small>Last Updated: {TERMS.updated}</small>
+          </div>
+          <button type="button" className="tm-x" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+
+        <div className="tm-body">
+          {TERMS.intro.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+
+          {TERMS.sections.map((s) => (
+            <section key={s.title}>
+              <h4>{s.title}</h4>
+              {s.intro && s.intro.map((p) => <p key={p}>{p}</p>)}
+              {s.items && list(s.items)}
+              {s.subs &&
+                s.subs.map((b) => (
+                  <div key={b.title}>
+                    <h5>{b.title}</h5>
+                    {b.intro && b.intro.map((p) => <p key={p}>{p}</p>)}
+                    {b.items && list(b.items)}
+                  </div>
+                ))}
+            </section>
+          ))}
+
+          <p className="tm-close-line">{TERMS.closing}</p>
+        </div>
+
+        <div className="tm-foot">
+          <button type="button" className="btn y" onClick={onClose} autoFocus>
+            Close
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
 function SignUp({ onSignIn, onDone }) {
-  const [f, setF] = useState({ username: "", email: "", pw: "", pw2: "" });
+  const [f, setF] = useState({ role: "Student", username: "", email: "", pw: "", pw2: "" });
   const [agree, setAgree] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [err, setErr] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const longEnough = f.pw.length >= 8;
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
-    const lt = window.LabTrack;
     const un = f.username.trim();
     const em = f.email.trim().toLowerCase();
     const n = {};
 
     if (!un) n.username = "Please enter a username.";
-    else if (lt && lt.usernameTaken(un)) n.username = "This username is already taken.";
-
     if (!em) n.email = "Please enter your CvSU email.";
     else if (!/^[^\s@]+@cvsu\.edu\.ph$/.test(em))
       n.email = "Please use your CvSU email (@cvsu.edu.ph).";
-    else if (lt && lt.emailTaken(em))
-      n.email = "An account is already registered with this CvSU email address.";
-
     if (!longEnough) n.pw = "Password must be at least 8 characters.";
     if (f.pw2 !== f.pw) n.pw2 = "The passwords do not match. Please try again.";
     if (!agree) n.agree = "Please agree to the terms and policy.";
 
     setErr(n);
-    if (Object.keys(n).length || !lt) return;
-    lt.register(un, em, f.pw);
-    onDone(em);
+    if (Object.keys(n).length) return;
+
+    try {
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: un, email: em, password: f.pw, role: f.role }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErr(data.errors || { email: "Something went wrong. Please try again." });
+        return;
+      }
+      onDone(em);
+    } catch {
+      setErr({ email: "Cannot reach the server. Is it running?" });
+    }
   }
 
   return (
-    <Shell onSignIn={onSignIn}>
+    <Shell active="signup" onSignIn={onSignIn}>
       <form className="su-form" onSubmit={submit} noValidate>
-        <h3 className="su-title">Sign up</h3>
-        <div className="su-sub">Get Started Now</div>
-        <p className="su-desc">Enter your credentials to create your account.</p>
+        <h3 className="su-title">Create an Account</h3>
+        <div className="su-sub">Get Started with LabTrack</div>
+        <p className="su-desc">Register your account to access laboratory equipment, submit borrowing requests, and report laboratory issues.</p>
+
+        <AccountType value={f.role} onChange={(r) => setF({ ...f, role: r })} />
 
         <div className="su-lab">
           <label htmlFor="su-user">Username</label>
@@ -144,7 +327,7 @@ function SignUp({ onSignIn, onDone }) {
         </div>
         <PasswordInput
           id="su-pw"
-          placeholder="••••••••"
+          placeholder="Enter your password"
           value={f.pw}
           onChange={set("pw")}
           bad={err.pw}
@@ -156,16 +339,15 @@ function SignUp({ onSignIn, onDone }) {
         </div>
         <PasswordInput
           id="su-pw2"
-          placeholder="••••••••"
+          placeholder="Confirm your password"
           value={f.pw2}
           onChange={set("pw2")}
           bad={err.pw2}
         />
 
-        <div className={"su-rule" + (longEnough ? " ok" : "")}>
-          <span className="su-chk">{longEnough ? "✓" : ""}</span>
-          Password must be at least 8 characters
-        </div>
+        {f.pw.length > 0 && !longEnough && (
+          <div className="su-rule">Password must be at least 8 characters</div>
+        )}
 
         <label className="su-terms">
           <input
@@ -175,33 +357,29 @@ function SignUp({ onSignIn, onDone }) {
           />
           <span>
             I agree to the{" "}
-            <a href="#" onClick={(e) => e.preventDefault()}>terms and policy</a>
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                setShowTerms(true);
+              }}
+            >
+              Terms and Policy
+            </a>
           </span>
         </label>
         {err.agree && <small className="su-err su-errl">{err.agree}</small>}
 
         <button type="submit" className="btn y">Sign up</button>
-
-        <div className="su-alt">
-          Have an account?{" "}
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              onSignIn("");
-            }}
-          >
-            Sign in
-          </a>
-        </div>
       </form>
+      {showTerms && <TermsModal onClose={() => setShowTerms(false)} />}
     </Shell>
   );
 }
 
 function Success({ email, onSignIn }) {
   return (
-    <Shell onSignIn={onSignIn}>
+    <Shell active="signup" onSignIn={onSignIn}>
       <div className="su-done">
         <h3 className="su-title">Registration Successful</h3>
         <p>
@@ -233,50 +411,51 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
+  function goSignup() {
+    setPage("signup");
+    window.scrollTo(0, 0);
+  }
+
   return (
     <>
       <section id="login" style={page === "login" ? undefined : { display: "none" }}>
-        <div className="l">
-          <img className="seal" alt="Cavite State University seal" src="/seal.png" />
-          <h3 style={{ margin: 0, fontSize: 26 }}>LabTrack</h3>
-          <p style={{ maxWidth: 260, opacity: 0.9 }}>
-            Laboratory equipment borrowing, inventory and issue reporting for CEIT
-          </p>
-        </div>
-        <div className="r">
-          <div className="box">
-            <h3>Sign in</h3>
-            <label htmlFor="em">Email</label>
-            <input id="em" type="email" placeholder="name@cvsu.edu.ph" autoComplete="username" />
-            <label htmlFor="pw">Password</label>
-            <input id="pw" type="password" placeholder="••••••••" autoComplete="current-password" />
-            <div id="lerr" className="msg er" hidden>Invalid email or password.</div>
-            <button className="btn" id="lgo" style={{ width: "100%", padding: 10 }}>
+        <Shell active="signin" onSignUp={goSignup} onSignIn={goLogin}>
+          <div className="su-form">
+            <h3 className="su-title">Sign in</h3>
+            <div className="su-sub">Welcome Back!</div>
+            <p className="su-desc">Log in to your LabTrack account to manage equipment borrowing and stay updated on laboratory activities.</p>
+
+            <div className="su-lab">
+              <label htmlFor="em">Email</label>
+            </div>
+            <input
+              id="em"
+              className="su-in"
+              type="email"
+              placeholder="name@cvsu.edu.ph"
+              autoComplete="username"
+            />
+
+            <div className="su-lab">
+              <label htmlFor="pw">Password</label>
+            </div>
+            <LoginPassword />
+
+            <div id="lerr" className="su-err su-errl" hidden>
+              Invalid email or password.
+            </div>
+
+            <button type="button" className="btn y" id="lgo">
               Log in
             </button>
-            <div className="hint" style={{ textAlign: "center" }}>
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setPage("signup");
-                  window.scrollTo(0, 0);
-                }}
-                style={{ color: "var(--g)", textDecoration: "none", fontWeight: 600 }}
-              >
-                Sign up
-              </a>{" "}
-              ·{" "}
-              <a
-                href="#"
-                onClick={(e) => e.preventDefault()}
-                style={{ color: "var(--g)", textDecoration: "none", fontWeight: 600 }}
-              >
+
+            <div className="su-alt">
+              <a href="#" onClick={(e) => e.preventDefault()}>
                 Forgot password
               </a>
             </div>
           </div>
-        </div>
+        </Shell>
       </section>
 
       {page === "signup" && (
